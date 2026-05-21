@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>香港ポップカルチャー三択クイズ</title>
+  <style>
+    :root {
+      --ink: #fff8e7;
+      --paper: #ffe6b4;
+      --muted: #d5b98b;
+      --dark: #110f10;
+      --panel: rgba(17, 14, 12, 0.92);
+      --red: #e43e2f;
+      --gold: #ffc857;
+      --green: #28d6a3;
+      --blue: #58c7ff;
+      --pink: #ff4da6;
+      --wrong: rgba(255, 255, 255, 0.14);
+      --line: rgba(255, 232, 180, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: auto;
+      color: var(--ink);
+      font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(228, 62, 47, 0.18), transparent 24%),
+        radial-gradient(circle at 88% 28%, rgba(40, 214, 163, 0.14), transparent 24%),
+        linear-gradient(180deg, #171315 0%, #2a1a16 52%, #0d0b0b 100%);
+    }
+
+    .city {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      align-items: end;
+      gap: 0;
+      padding: 0 0.5vw;
+      pointer-events: none;
+    }
+
+    .tower {
+      position: relative;
+      height: var(--h);
+      margin: 0 -0.35vw;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.05), transparent 16%, rgba(0,0,0,0.32) 80%),
+        repeating-linear-gradient(0deg, transparent 0 24px, rgba(255,255,255,0.035) 24px 26px),
+        linear-gradient(180deg, #30231f, #171211);
+      border-left: 1px solid rgba(255,255,255,0.08);
+      border-right: 1px solid rgba(0,0,0,0.48);
+      box-shadow: inset 0 0 26px rgba(0,0,0,0.42);
+    }
+
+    .tower::before {
+      content: "";
+      position: absolute;
+      inset: 13px 8px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 212, 106, 0.78) 0 7px, transparent 7px 23px),
+        repeating-linear-gradient(0deg, transparent 0 15px, rgba(0,0,0,0.9) 15px 25px);
+      opacity: var(--w);
+      mix-blend-mode: screen;
+    }
+
+    .wires {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.46;
+      background:
+        linear-gradient(92deg, transparent 6%, rgba(255,255,255,0.18) 6.1%, transparent 6.3%),
+        linear-gradient(87deg, transparent 27%, rgba(255,255,255,0.15) 27.1%, transparent 27.35%),
+        linear-gradient(93deg, transparent 53%, rgba(255,255,255,0.16) 53.15%, transparent 53.35%),
+        linear-gradient(86deg, transparent 82%, rgba(255,255,255,0.14) 82.2%, transparent 82.4%);
+    }
+
+    .sign {
+      position: fixed;
+      z-index: 1;
+      padding: 0.48rem 0.34rem;
+      border: 2px solid rgba(255,255,255,0.75);
+      border-radius: 3px;
+      color: #fff9dc;
+      font-weight: 900;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 9px rgba(255,255,255,0.55);
+      box-shadow: 0 0 22px rgba(255, 78, 54, 0.45);
+      pointer-events: none;
+    }
+
+    .s1 { left: 5%; top: 12%; background: var(--red); }
+    .s2 { right: 8%; top: 14%; background: #128a77; box-shadow: 0 0 22px rgba(40,214,163,0.45); }
+    .s3 { left: 17%; bottom: 14%; background: #b72d70; }
+    .s4 { right: 22%; bottom: 10%; background: #c58c13; }
+
+    main {
+      position: relative;
+      z-index: 2;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: clamp(14px, 2.1vw, 28px);
+      background: linear-gradient(180deg, rgba(0,0,0,0.14), rgba(0,0,0,0.56));
+    }
+
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      text-shadow: 0 3px 16px rgba(0,0,0,0.75);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 2rem);
+      letter-spacing: 0;
+    }
+
+    .tagline,
+    .meta,
+    .hint {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: clamp(0.78rem, 1.2vw, 1rem);
+    }
+
+    .stage {
+      align-self: center;
+      justify-self: center;
+      width: min(1160px, 96vw);
+      min-height: min(66vh, 680px);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: clamp(12px, 1.8vh, 18px);
+      padding: clamp(18px, 3vw, 38px);
+      background:
+        linear-gradient(90deg, rgba(228,62,47,0.14), transparent 16%, transparent 84%, rgba(40,214,163,0.14)),
+        var(--panel);
+      border: 3px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 24px 72px rgba(0,0,0,0.75), inset 0 0 0 1px rgba(255,255,255,0.08);
+      backdrop-filter: blur(5px);
+    }
+
+    .topline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .category {
+      color: var(--gold);
+      font-size: clamp(1rem, 1.7vw, 1.35rem);
+      font-weight: 900;
+    }
+
+    .counter {
+      color: var(--green);
+      font-size: clamp(1.1rem, 2vw, 1.7rem);
+      font-weight: 1000;
+    }
+
+    .phase-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      width: max-content;
+      max-width: 100%;
+      padding: 0.42rem 0.72rem;
+      border: 1px solid rgba(255,255,255,0.34);
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      color: var(--paper);
+      font-size: clamp(0.85rem, 1.25vw, 1rem);
+      font-weight: 900;
+    }
+
+    .question {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(1.75rem, 4.3vw, 4.35rem);
+      font-weight: 1000;
+      line-height: 1.2;
+      letter-spacing: 0;
+      text-wrap: balance;
+      text-shadow: 0 5px 22px rgba(0,0,0,0.75);
+    }
+
+    .choices {
+      display: grid;
+      gap: clamp(10px, 1.4vh, 15px);
+      align-content: end;
+    }
+
+    .choice {
+      display: grid;
+      grid-template-columns: minmax(44px, 62px) 1fr;
+      align-items: center;
+      min-height: clamp(58px, 8vh, 82px);
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      background: rgba(255,255,255,0.09);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+      transition: border-color 200ms ease, background 200ms ease, transform 200ms ease, opacity 200ms ease;
+    }
+
+    .letter {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      color: #120f0e;
+      background: var(--gold);
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
+      font-weight: 1000;
+    }
+
+    .choice-text {
+      padding: 0.55rem 0.9rem;
+      font-size: clamp(1.15rem, 2.1vw, 2.05rem);
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .answer .choice {
+      opacity: 0.46;
+      background: var(--wrong);
+    }
+
+    .answer .choice.correct {
+      opacity: 1;
+      transform: translateX(8px);
+      border-color: var(--green);
+      background: rgba(40, 214, 163, 0.2);
+      box-shadow: 0 0 28px rgba(40,214,163,0.26), inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .answer .choice.correct .letter {
+      background: var(--green);
+    }
+
+    .fact {
+      min-height: 4.2rem;
+      padding: 0.7rem 0.95rem;
+      border-left: 7px solid var(--blue);
+      background: rgba(88, 199, 255, 0.1);
+      color: #ffeccb;
+      font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+      line-height: 1.5;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .answer .fact {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .timer {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .timer-text {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: clamp(0.86rem, 1.2vw, 1.02rem);
+      font-weight: 900;
+    }
+
+    .bar {
+      height: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--gold), var(--red));
+      transition: width 120ms linear;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      min-height: 43px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 4px;
+      background: rgba(255,255,255,0.1);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    button:hover,
+    button:focus-visible {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(40,214,163,0.22);
+    }
+
+    .complete {
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        overflow: auto;
+      }
+
+      main {
+        min-height: 100svh;
+      }
+
+      header,
+      footer,
+      .topline {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topline {
+        display: flex;
+      }
+
+      .stage {
+        width: 100%;
+        min-height: 68svh;
+      }
+
+      .question {
+        font-size: clamp(1.55rem, 8.4vw, 3.3rem);
+      }
+
+      .choice {
+        grid-template-columns: 46px 1fr;
+      }
+
+      .choice-text {
+        font-size: clamp(1rem, 5.1vw, 1.55rem);
+      }
+
+      .sign {
+        opacity: 0.45;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="city" aria-hidden="true">
+    <div class="tower" style="--h: 74vh; --w: .28"></div>
+    <div class="tower" style="--h: 92vh; --w: .39"></div>
+    <div class="tower" style="--h: 64vh; --w: .23"></div>
+    <div class="tower" style="--h: 88vh; --w: .34"></div>
+    <div class="tower" style="--h: 96vh; --w: .43"></div>
+    <div class="tower" style="--h: 79vh; --w: .29"></div>
+    <div class="tower" style="--h: 91vh; --w: .37"></div>
+    <div class="tower" style="--h: 72vh; --w: .25"></div>
+    <div class="tower" style="--h: 98vh; --w: .45"></div>
+    <div class="tower" style="--h: 83vh; --w: .30"></div>
+    <div class="tower" style="--h: 94vh; --w: .40"></div>
+    <div class="tower" style="--h: 67vh; --w: .24"></div>
+    <div class="tower" style="--h: 89vh; --w: .35"></div>
+    <div class="tower" style="--h: 76vh; --w: .27"></div>
+    <div class="tower" style="--h: 93vh; --w: .38"></div>
+    <div class="tower" style="--h: 69vh; --w: .26"></div>
+  </div>
+  <div class="wires" aria-hidden="true"></div>
+  <div class="sign s1" aria-hidden="true">香港映画</div>
+  <div class="sign s2" aria-hidden="true">広東歌</div>
+  <div class="sign s3" aria-hidden="true">九龍城寨</div>
+  <div class="sign s4" aria-hidden="true">茶餐廳</div>
+
+  <main>
+    <header>
+      <div class="brand">
+        <h1>香港ポップカルチャー三択クイズ</h1>
+        <span class="tagline">映画・音楽・九龍城寨・スター</span>
+      </div>
+      <div class="header-actions">
+        <div class="meta">5秒で考える → 答え1.5秒 → 次の問題</div>
+        <div class="controls">
+          <button id="pauseBtn" type="button">スタート</button>
+          <button id="restartBtn" type="button">最初から</button>
+          <button id="prevBtn" type="button">前へ</button>
+          <button id="nextBtn" type="button">次へ</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" aria-live="polite">
+      <div class="topline">
+        <div class="category" id="category"></div>
+        <div class="counter" id="counter"></div>
+      </div>
+      <div class="phase-row">
+        <div class="badge" id="phaseLabel"></div>
+        <div class="badge" id="answerBadge">A・B・C から選んでください</div>
+      </div>
+      <p class="question" id="question"></p>
+      <div class="choices" id="choices"></div>
+      <div class="fact" id="fact"></div>
+      <div class="timer">
+        <div class="timer-text">
+          <span id="status"></span>
+          <span id="seconds"></span>
+        </div>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="hint">Space: 一時停止 / ← →: 問題移動</div>
+    </footer>
+  </main>
+
+  <script>
+    const QUESTION_SECONDS = 5;
+    const ANSWER_SECONDS = 1.5;
+
+    const quiz = [
+      { cat: "九龍城寨", q: "九龍城寨を舞台にした2024年の大ヒット香港映画は？", options: ["トワイライト・ウォリアーズ 決戦！九龍城砦", "少林サッカー", "無間道"], answer: 0, fact: "原題は『九龍城寨之圍城』。城寨そのものが主役のように見える映画です。" },
+      { cat: "九龍城寨", q: "九龍城寨が取り壊されたのはいつ？", options: ["1974年", "1994年", "2014年"], answer: 1, fact: "現在は九龍寨城公園として、跡地を歩くことができます。" },
+      { cat: "九龍城寨", q: "現在、九龍城寨の跡地にあるものは？", options: ["巨大ショッピングモール", "テーマパーク", "公園"], answer: 2, fact: "九龍寨城公園には、城寨の歴史を感じられる展示や遺構があります。" },
+      { cat: "九龍城寨", q: "九龍城寨のイメージとして一番近いものは？", options: ["超高級リゾート", "密集した迷宮のような街", "海上の人工島"], answer: 1, fact: "狭い土地に建物と生活が重なった、香港でも特別な記憶を持つ場所です。" },
+      { cat: "九龍城寨", q: "映画『トワイライト・ウォリアーズ』の監督は？", options: ["ジョニー・トー", "ウォン・カーウァイ", "ソイ・チェン"], answer: 2, fact: "ソイ・チェンは近年の香港アクション映画を語る上で重要な監督です。" },
+      { cat: "九龍城寨", q: "『トワイライト・ウォリアーズ』の英語タイトルに入る言葉は？", options: ["Walled In", "Neon Love", "Police Story"], answer: 0, fact: "英語題は Twilight of the Warriors: Walled In です。" },
+      { cat: "香港映画", q: "2024年、香港で『The Last Dance』が扱って話題になった業界は？", options: ["葬儀業界", "航空業界", "ゲーム業界"], answer: 0, fact: "香港の家族観や儀礼をめぐるドラマとして大ヒットしました。" },
+      { cat: "香港映画", q: "2024年、香港ローカル映画で興行が特に話題になった2本は？", options: ["The Last Dance と トワイライト・ウォリアーズ", "タイタニック と アバター", "恋する惑星 と 花様年華"], answer: 0, fact: "2024年は近年の香港映画を語る上でかなり熱い年になりました。" },
+      { cat: "香港映画", q: "『毒舌弁護人』のジャンルとして一番近いのは？", options: ["法廷ドラマ", "SF宇宙戦争", "料理バトル"], answer: 0, fact: "原題は『毒舌大狀』。香港映画の近年ヒット作です。" },
+      { cat: "香港映画", q: "香港警察と潜入捜査を描き、ハリウッドでもリメイクされた映画は？", options: ["無間道", "プロジェクトA", "ルージュ"], answer: 0, fact: "『無間道』は『ディパーテッド』の元になった作品としても有名です。" },
+      { cat: "香港映画", q: "『少林サッカー』で知られるスターは？", options: ["チャウ・シンチー", "アンディ・ラウ", "トニー・レオン"], answer: 0, fact: "コメディとアクションを混ぜる香港映画らしさが強い作品です。" },
+      { cat: "香港映画", q: "『燃えよドラゴン』で世界的スターになった香港の武術スターは？", options: ["ブルース・リー", "レスリー・チャン", "イーソン・チャン"], answer: 0, fact: "香港アクション映画を世界に広げた象徴的存在です。" },
+      { cat: "香港映画", q: "『酔拳』で有名なアクションスターは？", options: ["ジャッキー・チェン", "サム・ホイ", "ダヨ・ウォン"], answer: 0, fact: "コミカルな身体表現と危険なスタントで知られます。" },
+      { cat: "香港映画", q: "ジョン・ウー映画でよく連想される演出は？", options: ["白い鳩と二丁拳銃", "魔法学校", "恐竜の島"], answer: 0, fact: "香港ノワールのスタイルは世界のアクション映画にも影響しました。" },
+      { cat: "香港映画", q: "ウォン・カーウァイ作品の雰囲気として近いものは？", options: ["ネオン、すれ違い、孤独", "宇宙怪獣、変身、爆発", "裁判、証拠、判決"], answer: 0, fact: "『恋する惑星』『花様年華』など、都市のムードが印象的です。" },
+      { cat: "香港映画", q: "『花様年華』で有名な監督は？", options: ["ウォン・カーウァイ", "ツイ・ハーク", "ソイ・チェン"], answer: 0, fact: "1960年代香港の空気を、美しい映像で記憶に残した作品です。" },
+      { cat: "香港映画", q: "『ルージュ』で共演した香港の代表的スターは？", options: ["アニタ・ムイとレスリー・チャン", "MIRRORとCOLLAR", "ブルース・リーとジャッキー・チェン"], answer: 0, fact: "歌と映画を横断する香港スター文化を感じられる組み合わせです。" },
+      { cat: "香港映画", q: "『誰かがあなたを愛してる』の原題は？", options: ["秋天的童話", "九龍城寨之圍城", "英雄本色"], answer: 0, fact: "ニューヨークを舞台に、移民と香港人の感情を描いたラブストーリーです。" },
+      { cat: "香港映画", q: "香港映画『アニタ』が描いた歌手・俳優は？", options: ["梅艷芳", "王家衛", "成龍"], answer: 0, fact: "アニタ・ムイは香港ポップカルチャーを象徴するスターです。" },
+      { cat: "香港映画", q: "2022年の香港SF大作『明日戰記』の英語タイトルは？", options: ["Warriors of Future", "The Last Dance", "Infernal Affairs"], answer: 0, fact: "香港映画で本格SF大作に挑んだ作品として注目されました。" },
+      { cat: "カントポップ", q: "広東語ポップスを英語風に言うと？", options: ["Cantopop", "J-pop", "K-rock"], answer: 0, fact: "Cantonese pop の略で、香港音楽を語る大事なキーワードです。" },
+      { cat: "カントポップ", q: "香港で「歌神」と呼ばれることが多い男性歌手は？", options: ["ジャッキー・チュン", "ブルース・リー", "ジョニー・トー"], answer: 0, fact: "ジャッキー・チュンは四大天王の一人としても有名です。" },
+      { cat: "カントポップ", q: "『四大天王』に入らない人物は？", options: ["アンディ・ラウ", "レオン・ライ", "ブルース・リー"], answer: 2, fact: "四大天王はアンディ・ラウ、ジャッキー・チュン、アーロン・クォック、レオン・ライです。" },
+      { cat: "カントポップ", q: "レスリー・チャンがカバーして有名になった日本曲は？", options: ["モニカ", "上を向いて歩こう", "世界に一つだけの花"], answer: 0, fact: "1980年代の香港音楽には日本曲カバーがたくさんあります。" },
+      { cat: "カントポップ", q: "香港男性グループMIRRORの人数は？", options: ["4人", "8人", "12人"], answer: 2, fact: "MIRRORは2018年にデビューし、カントポップ再注目の象徴になりました。" },
+      { cat: "カントポップ", q: "MIRRORを生んだテレビ局として知られるのは？", options: ["ViuTV", "BBC", "NHK"], answer: 0, fact: "オーディション番組から生まれた新しい香港アイドル文化です。" },
+      { cat: "カントポップ", q: "MIRRORが2023年に出した初の英語シングルは？", options: ["Rumours", "Monica", "Ciao"], answer: 0, fact: "香港の音楽を外へ届けようとする動きとして話題になりました。" },
+      { cat: "カントポップ", q: "MIRROR以外の新世代女性グループとして知られるのは？", options: ["COLLAR", "The Beatles", "AKB48"], answer: 0, fact: "2020年代の香港ポップスは、グループ文化も盛り上がっています。" },
+      { cat: "カントポップ", q: "RubberBandの『Ciao』が連想させるテーマは？", options: ["別れと再会", "中華料理の作り方", "格闘大会"], answer: 0, fact: "移民や離散の時代感と重ねて聴かれることがあります。" },
+      { cat: "カントポップ", q: "C AllStarの『留下來的人』を日本語にすると？", options: ["残った人", "走る人", "踊る人"], answer: 0, fact: "去る人だけでなく、香港に残る人の感情にも光を当てる歌です。" },
+      { cat: "カントポップ", q: "張敬軒の『隱形遊樂場』のタイトルに近い意味は？", options: ["見えない遊園地", "最後のダンス", "警察物語"], answer: 0, fact: "在外香港人に向けた曲としても話題になりました。" },
+      { cat: "カントポップ", q: "Sam Hui（許冠傑）が特に評価される理由は？", options: ["広東語ポップスを大衆化した", "宇宙飛行士だった", "映画館を建てた"], answer: 0, fact: "広東語で日常や笑いを歌い、香港らしい音楽を広げました。" },
+      { cat: "カントポップ", q: "『獅子山下』が象徴するものとして近いのは？", options: ["香港人の連帯感", "台湾の夜市", "日本の温泉"], answer: 0, fact: "困難を一緒に乗り越える香港の精神として語られます。" },
+      { cat: "カントポップ", q: "香港音楽で1970年代から重要になったメディアは？", options: ["テレビドラマ主題歌", "手書きの回覧板", "船の汽笛"], answer: 0, fact: "テレビ主題歌は広東語歌謡の人気を押し上げました。" },
+      { cat: "スター", q: "香港の『喜劇王』として知られる人物は？", options: ["チャウ・シンチー", "トニー・レオン", "アーロン・クォック"], answer: 0, fact: "『喜劇之王』という作品名もあり、コメディの代名詞的存在です。" },
+      { cat: "スター", q: "『インファナル・アフェア』に出演した香港俳優は？", options: ["トニー・レオン", "キアヌ・リーブス", "トム・クルーズ"], answer: 0, fact: "アンディ・ラウとの共演も香港映画史の名場面です。" },
+      { cat: "スター", q: "香港映画で『サモ・ハン』といえば何で有名？", options: ["武術・アクション", "クラシックバレエ", "落語"], answer: 0, fact: "俳優、監督、武術指導として香港アクションを支えました。" },
+      { cat: "スター", q: "『The Last Dance』主演の一人で、香港コメディでも人気の人物は？", options: ["ダヨ・ウォン", "ブルース・リー", "キムタク"], answer: 0, fact: "舞台、テレビ、映画をまたぐ香港の人気者です。" },
+      { cat: "スター", q: "アニタ・ムイは何と呼ばれることがある？", options: ["香港のマドンナ", "香港のベートーヴェン", "香港のピカソ"], answer: 0, fact: "歌唱力、ファッション、映画出演で強い存在感を放ちました。" },
+      { cat: "スター", q: "レスリー・チャンの広東語名は？", options: ["張國榮", "李小龍", "成龍"], answer: 0, fact: "映画と音楽の両方で、今も愛され続けるスターです。" },
+      { cat: "香港カルチャー", q: "香港の庶民的な喫茶食堂を指す言葉は？", options: ["茶餐廳", "回転寿司", "居酒屋"], answer: 0, fact: "ミルクティー、パイナップルパン、マカロニスープなどが定番です。" },
+      { cat: "香港カルチャー", q: "香港式ミルクティーの特徴として近いものは？", options: ["濃い紅茶とエバミルク", "抹茶と炭酸", "コーヒーとレモン"], answer: 0, fact: "茶餐廳文化を代表する飲み物です。" },
+      { cat: "香港カルチャー", q: "香港で映画の街として有名な海沿いの観光スポットは？", options: ["アベニュー・オブ・スターズ", "浅草寺", "道頓堀"], answer: 0, fact: "香港映画スターの手形や像を見られる場所です。" },
+      { cat: "香港カルチャー", q: "香港の二階建て路面電車は何と呼ばれる？", options: ["トラム", "新幹線", "モノレール"], answer: 0, fact: "香港島の街並みと一緒に映える、レトロで人気の乗り物です。" },
+      { cat: "香港カルチャー", q: "香港映画やMVに映える看板のイメージは？", options: ["ネオンサイン", "雪まつりの氷像", "砂漠のテント"], answer: 0, fact: "ネオンは香港ポップカルチャーの視覚的アイコンです。" },
+      { cat: "香港カルチャー", q: "香港のスターフェリーが結ぶ代表的な場所は？", options: ["香港島と九龍", "東京と大阪", "マカオと台湾"], answer: 0, fact: "港の景色と一緒に、香港らしさを感じられる交通手段です。" },
+      { cat: "香港カルチャー", q: "香港で『飲茶』といえば中心になる食べ物は？", options: ["点心", "ラーメン", "ピザ"], answer: 0, fact: "焼売、蝦餃、叉焼包など、日本でも人気があります。" },
+      { cat: "近年の話題", q: "2024年の香港映画が特に盛り上がった理由として近いものは？", options: ["ローカル映画が大ヒットした", "映画館がすべて閉館した", "映画が法律で禁止された"], answer: 0, fact: "『The Last Dance』『トワイライト・ウォリアーズ』が大きな話題になりました。" },
+      { cat: "近年の話題", q: "『トワイライト・ウォリアーズ』はどの国際映画祭でも話題になった？", options: ["カンヌ国際映画祭", "札幌雪まつり", "コミックマーケット"], answer: 0, fact: "カンヌでの上映も、香港映画の勢いを印象づけました。" },
+      { cat: "近年の話題", q: "2020年代の香港ポップカルチャーを語る時、よく出るキーワードは？", options: ["復活・記憶・ローカル", "無音・無色・無人", "氷河・火山・宇宙"], answer: 0, fact: "映画も音楽も、香港らしさを新しく見直す流れが見えます。" }
+    ];
+
+    const els = {
+      stage: document.getElementById("stage"),
+      category: document.getElementById("category"),
+      counter: document.getElementById("counter"),
+      phaseLabel: document.getElementById("phaseLabel"),
+      answerBadge: document.getElementById("answerBadge"),
+      question: document.getElementById("question"),
+      choices: document.getElementById("choices"),
+      fact: document.getElementById("fact"),
+      fill: document.getElementById("fill"),
+      seconds: document.getElementById("seconds"),
+      status: document.getElementById("status"),
+      pauseBtn: document.getElementById("pauseBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      restartBtn: document.getElementById("restartBtn")
+    };
+
+    let index = 0;
+    let phase = "question";
+    let elapsed = 0;
+    let paused = true;
+    let lastTick = performance.now();
+    let done = false;
+
+    function renderChoices(item) {
+      els.choices.innerHTML = "";
+      item.options.forEach((option, optionIndex) => {
+        const choice = document.createElement("div");
+        choice.className = "choice";
+        if (phase === "answer" && optionIndex === item.answer) {
+          choice.classList.add("correct");
+        }
+
+        const letter = document.createElement("div");
+        letter.className = "letter";
+        letter.textContent = ["A", "B", "C"][optionIndex];
+
+        const text = document.createElement("div");
+        text.className = "choice-text";
+        text.textContent = option;
+
+        choice.append(letter, text);
+        els.choices.append(choice);
+      });
+    }
+
+    function render() {
+      if (done) {
+        els.stage.classList.add("complete", "answer");
+        els.category.textContent = "終了";
+        els.counter.textContent = `${quiz.length} / ${quiz.length}`;
+        els.phaseLabel.textContent = "クイズ終了";
+        els.answerBadge.textContent = "ご視聴ありがとうございました";
+        els.question.textContent = "香港ポップカルチャー、何問わかりましたか？";
+        els.choices.innerHTML = "";
+        els.fact.textContent = "もう一度見る場合は「最初から」を押してください。";
+        els.status.textContent = "停止中";
+        els.seconds.textContent = "0秒";
+        els.fill.style.width = "100%";
+        return;
+      }
+
+      const item = quiz[index];
+      const duration = phase === "question" ? QUESTION_SECONDS : ANSWER_SECONDS;
+      const remaining = Math.max(0, Math.ceil(duration - elapsed));
+      const progress = Math.min(100, (elapsed / duration) * 100);
+      const correctLetter = ["A", "B", "C"][item.answer];
+
+      els.stage.classList.toggle("answer", phase === "answer");
+      els.stage.classList.remove("complete");
+      els.category.textContent = item.cat;
+      els.counter.textContent = `${String(index + 1).padStart(2, "0")} / ${quiz.length}`;
+      els.phaseLabel.textContent = phase === "question" ? "問題" : "正解";
+      els.answerBadge.textContent = phase === "question" ? "A・B・C から選んでください" : `答えは ${correctLetter}`;
+      els.question.textContent = item.q;
+      els.fact.textContent = phase === "answer" ? item.fact : "";
+      els.seconds.textContent = `${remaining}秒`;
+      els.status.textContent = paused ? "一時停止中" : (phase === "question" ? "考える時間" : "答え表示中");
+      els.pauseBtn.textContent = paused && index === 0 && phase === "question" && elapsed === 0 ? "スタート" : (paused ? "再開" : "一時停止");
+      els.fill.style.width = `${progress}%`;
+      renderChoices(item);
+    }
+
+    function nextPhase() {
+      elapsed = 0;
+      if (phase === "question") {
+        phase = "answer";
+      } else if (index < quiz.length - 1) {
+        index += 1;
+        phase = "question";
+      } else {
+        done = true;
+        paused = true;
+      }
+      render();
+    }
+
+    function goTo(newIndex) {
+      index = Math.max(0, Math.min(quiz.length - 1, newIndex));
+      phase = "question";
+      elapsed = 0;
+      done = false;
+      render();
+    }
+
+    function tick() {
+      const now = performance.now();
+      const delta = (now - lastTick) / 1000;
+      lastTick = now;
+      if (!paused && !done) {
+        elapsed += delta;
+        const duration = phase === "question" ? QUESTION_SECONDS : ANSWER_SECONDS;
+        if (elapsed >= duration) {
+          nextPhase();
+        } else {
+          render();
+        }
+      }
+    }
+
+    els.pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      render();
+    });
+    els.prevBtn.addEventListener("click", () => goTo(index - 1));
+    els.nextBtn.addEventListener("click", () => goTo(index + 1));
+    els.restartBtn.addEventListener("click", () => {
+      index = 0;
+      phase = "question";
+      elapsed = 0;
+      paused = false;
+      done = false;
+      render();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        paused = !paused;
+        render();
+      }
+      if (event.key === "ArrowRight") goTo(index + 1);
+      if (event.key === "ArrowLeft") goTo(index - 1);
+    });
+
+    render();
+    lastTick = performance.now();
+    setInterval(tick, 100);
+  </script>
+</body>
+</html>
